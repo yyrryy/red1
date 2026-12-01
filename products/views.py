@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect
 from main.models import Produit, Mark, Category, Supplier, Stockin, Itemsbysupplier, Client, Represent, Order, Orderitem, Clientprices, Bonlivraison, Facture, Outfacture, Livraisonitem, PaymentClientbl, PaymentClientfc,  PaymentSupplier, Bonsregle, Returnedsupplier, Avoirclient, Returned, Avoirsupplier, Orderitem, Carlogos, Ordersnotif, Connectedusers, Promotion, UserSession, Refstats, Notavailable, Cart, Wich, Wishlist, Notification, Modifierstock, Cartitems, Notesrepresentant, Achathistory, Excelecheances, Tva, Etude, EtudeItem, Setting
 from django.contrib.auth import logout
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse, HttpResponse, HttpResponseBadRequest
 import openpyxl
 # import Count
 from django.contrib.auth.models import User
@@ -12033,3 +12033,35 @@ def saveconfiguration(request):
     return JsonResponse({
         'success':True
     })
+
+def printbonexpedition(request):
+    """Print thermal shipping labels for a delivery note."""
+    bonid = request.GET.get('bonid')
+    try:
+        nbrcolis = int(request.GET.get('nbrcolis', ''))
+    except (TypeError, ValueError):
+        return HttpResponseBadRequest('Nombre de colis invalide.')
+    if nbrcolis < 1:
+        return HttpResponseBadRequest('Le nombre de colis doit être supérieur à zéro.')
+
+    bon = Bonlivraison.objects.get(pk=bonid)
+    bon.nbrcolis = nbrcolis
+    bon.save()
+    # bon=Itemsbysupplier.objects.get(pk=bonid)
+    # products=Stockin.objects.filter(nbon=bon)
+    expeditions = []
+    for _ in range(nbrcolis):
+        expedition = {
+            'clientname': bon.client.name,
+            'city': bon.client.city,
+            'date': bon.date.strftime('%d/%m/%Y'),
+            'nbrcolis': nbrcolis,
+            'bonid': bon.id,
+            'bon_no': bon.bon_no,
+        }
+        expeditions.append(expedition)
+
+    return render(request, 'bonexpedition.html', {
+        'expeditions': expeditions,
+    })
+

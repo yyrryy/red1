@@ -347,6 +347,7 @@ class Order(models.Model):
         return self.client.name+' '+str(self.total)
 
 class Bonlivraison(models.Model):
+    nbrcolis=models.IntegerField(default=1)
     iscontre=models.BooleanField(default=False)
     paymenttype=models.CharField(max_length=50, null=True, default='simple')
     commande=models.ForeignKey(Order, on_delete=models.SET_NULL, default=None, null=True, blank=True)

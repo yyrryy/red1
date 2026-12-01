@@ -5,6 +5,12 @@
     <button class="btn w-100 btn-primary mb-2" onclick="printlivraison('{{order.id}}')">
       Imprimer
     </button>
+    <div>
+      <input type="number" class="form-control nbrcolis" value="{{order.nbrcolis}}">
+      <button class="btn w-100 btn-secondary mb-2" onclick="printbonexpedition('{{order.id}}')">
+        Expédition
+      </button>
+    </div>
     {% if order.isfacture %}
     <button class="btn mt-2 w-100 bg-orange" onclick="degenerer(event, '{{order.id}}', 'bonl{{order.id}}', '/products/bonlivraisondetails/{{order.id}}')">
       Dégenerer Facture
@@ -357,6 +363,30 @@
 
 
 <script>
+  function printbonexpedition(bonid){
+    url = window.location.pathname.split( '/' );[0]
+    nbrcolis=$('.nbrcolis').val()
+    if (nbrcolis==0 || nbrcolis=='') {
+      alertify.error('Veuillez entrer le nombre de colis')
+      return
+    }
+    var myWindow = window.open('http://'+window.location.href.split( '/' )[2]+'/products/printbonexpedition?bonid='+bonid+'&nbrcolis='+nbrcolis, '', 'width=900,height=900');
+    myWindow.focus();
+    myWindow.addEventListener('load', function() {
+      console.log('New window loaded.');
+      // Wait for 5 seconds before printing
+      // setTimeout(function() {
+      //   try {
+      //     myWindow.print();
+      //     console.log('Print command issued.');
+      //     myWindow.close();
+      //     console.log('New window closed.');
+      //   } catch (e) {
+      //     console.error('Failed to print and close the window:', e);
+      //   }
+      // }, 1000); // 1000 milliseconds = 1 seconds
+    }, false);
+  }
   $(function(){
 
       $('.clientselectchangeinbl').select2({
@@ -408,4 +438,69 @@
          document.body.innerHTML = originalContents;
 
     }
+
+  function printlivraisonthermique(divName){
+    var printContents = document.getElementById(divName).innerHTML;
+    var printWindow = window.open('', '_blank', 'width=500,height=700');
+
+    if (!printWindow) {
+      alert('Autorisez les fenêtres pop-up pour imprimer ce bon.');
+      return;
+    }
+
+    printWindow.addEventListener('load', function(){
+      printWindow.focus();
+      printWindow.print();
+    }, {once: true});
+    printWindow.document.open();
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="fr">
+      <head>
+        <meta charset="UTF-8">
+        <title>Bon d'expédition</title>
+        <link href="/static/css/minified.css" rel="stylesheet">
+        <style>
+          @page { size: auto; margin: 3mm; }
+          body { margin: 0; font: 8pt sans-serif; }
+          .thermal-print { width: 100%; }
+          .thermal-print [class*="livraison"][class*="holder"] {
+            box-sizing: border-box;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 2mm !important;
+            page-break-before: auto !important;
+          }
+          .thermal-print .table {
+            width: 100% !important;
+            table-layout: fixed;
+            font-size: 7pt !important;
+          }
+          .thermal-print .table td {
+            height: auto !important;
+            padding: 1mm !important;
+            overflow-wrap: anywhere;
+          }
+          .thermal-print .blitems td:nth-child(1) { width: 12%; }
+          .thermal-print .blitems td:nth-child(2) { width: 34%; }
+          .thermal-print .blitems td:nth-child(3) { width: 9%; }
+          .thermal-print .blitems td:nth-child(4) { width: 13%; }
+          .thermal-print .blitems td:nth-child(5) { width: 9%; }
+          .thermal-print .blitems td:nth-child(6) { width: 23%; }
+          .thermal-print .thermal-print-client {
+            width: auto !important;
+            max-width: 40%;
+            font-size: 7pt;
+          }
+          @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
+        </style>
+      </head>
+      <body><main class="thermal-print">${printContents}</main></body>
+      </html>
+    `);
+    printWindow.document.close();
+  }
   </script>

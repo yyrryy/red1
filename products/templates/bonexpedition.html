@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bon d'expédition</title>
+    <style id="print-page-size">@page { size: 100mm auto; margin: 0; }</style>
+    <style>
+        :root {
+            --label-width: 100mm;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px;
+            color: #111;
+            background: #e9edf0;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .print-controls {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            max-width: 500px;
+            margin: 0 auto 16px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #cbd2d8;
+            border-radius: 6px;
+        }
+
+        .print-controls label {
+            display: grid;
+            gap: 4px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .print-controls input {
+            width: 110px;
+            padding: 8px;
+            border: 1px solid #89939c;
+            border-radius: 4px;
+            font: inherit;
+        }
+
+        .print-controls button {
+            padding: 9px 16px;
+            color: #fff;
+            background: #17212b;
+            border: 0;
+            border-radius: 4px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .shipping-label {
+            width: var(--label-width);
+            margin: 0 auto 12px;
+            padding: 3.5mm;
+            background: #fff;
+            border: 2px solid #111;
+        }
+
+        .brand-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2mm;
+            padding-bottom: 2.5mm;
+            border-bottom: 3px solid #111;
+        }
+
+        .brand-mark {
+            display: grid;
+            flex: 0 0 12mm;
+            width: 12mm;
+            height: 12mm;
+            place-items: center;
+            border: 2px solid #111;
+            font-size: 10pt;
+            font-weight: 900;
+            letter-spacing: -0.08em;
+        }
+
+        .brand-copy {
+            min-width: 0;
+            flex: 1;
+            line-height: 1;
+        }
+
+        .company-name {
+            margin: 0;
+            font-size: 10pt;
+            font-weight: 900;
+            letter-spacing: 0.025em;
+            overflow-wrap: anywhere;
+        }
+
+        .company-subtitle {
+            display: block;
+            margin-top: 1mm;
+            font-size: 6.5pt;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+        }
+
+        .document-tag {
+            flex: 0 0 auto;
+            max-width: 20mm;
+            padding: 1.2mm;
+            border: 1px solid #111;
+            font-size: 6.5pt;
+            font-weight: 700;
+            line-height: 1.15;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .recipient {
+            padding: 3mm 0 2mm;
+            border-bottom: 1px dashed #111;
+        }
+
+        .section-label {
+            margin: 0 0 1mm;
+            font-size: 6.5pt;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .recipient-name {
+            margin: 0;
+            font-size: 15pt;
+            font-weight: 900;
+            line-height: 1.05;
+            overflow-wrap: anywhere;
+        }
+
+        .destination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2mm;
+            margin-top: 2mm;
+            padding: 1.5mm 2mm;
+            border: 1.5px solid #111;
+        }
+
+        .destination-label {
+            flex: 0 0 auto;
+            font-size: 6pt;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .recipient-city {
+            margin: 0;
+            font-size: 11pt;
+            font-weight: 900;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .parcel-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2mm;
+            padding: 2.5mm 0;
+            border-bottom: 2px solid #111;
+        }
+
+        .parcel-caption {
+            font-size: 8pt;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+        }
+
+        .parcel-number {
+            font-size: 17pt;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .shipment-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 2mm;
+            padding-top: 2mm;
+        }
+
+        .meta-item {
+            min-width: 0;
+            font-size: 7pt;
+            overflow-wrap: anywhere;
+        }
+
+        .meta-item:last-child {
+            text-align: right;
+        }
+
+        .meta-label {
+            display: block;
+            margin-bottom: 0.5mm;
+            font-size: 5.5pt;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #fff;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .print-controls {
+                display: none;
+            }
+
+            .shipping-label {
+                margin: 0;
+                border: 0;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .shipping-label:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-controls">
+        <label for="label-width">Largeur de l'étiquette (mm)
+            <input id="label-width" type="number" min="40" max="120" step="1" value="100">
+        </label>
+        <button type="button" onclick="window.print()">Imprimer</button>
+    </div>
+
+    <main>
+        {% for expedition in expeditions %}
+        <article class="shipping-label">
+            <header class="brand-header">
+                <div class="brand-mark" aria-hidden="true">GAE</div>
+                <div class="brand-copy">
+                    <p class="company-name">GZENAYA</p>
+                    <span class="company-subtitle">AUTO EQUIPMENT</span>
+                </div>
+                <div class="document-tag">Bon<br>d'expédition</div>
+            </header>
+            <section class="recipient">
+                <p class="section-label">Destinataire</p>
+                <p class="recipient-name">{{ expedition.clientname }}</p>
+                <div class="destination">
+                    <span class="destination-label">Destination</span>
+                    <p class="recipient-city">{{ expedition.city }}</p>
+                </div>
+            </section>
+            <section class="parcel-panel">
+                <span class="parcel-caption">COLIS</span>
+                <strong class="parcel-number">{{ forloop.counter }} / {{ expedition.nbrcolis }}</strong>
+            </section>
+            <footer class="shipment-meta">
+                <div class="meta-item">
+                    <span class="meta-label">N° de bon</span>
+                    {{ expedition.bon_no }}
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Date d'expédition</span>
+                    <time>{{ expedition.date }}</time>
+                </div>
+            </footer>
+        </article>
+        {% endfor %}
+    </main>
+
+    <script>
+        const widthInput = document.getElementById('label-width');
+
+        function updateLabelWidth() {
+            const width = Number(widthInput.value);
+            if (!Number.isFinite(width) || width < 40 || width > 120) {
+                return;
+            }
+            document.documentElement.style.setProperty('--label-width', `${width}mm`);
+            document.getElementById('print-page-size').textContent =
+                `@page { size: ${width}mm auto; margin: 0; }`;
+        }
+
+        widthInput.addEventListener('input', updateLabelWidth);
+    </script>
+</body>
+</html>
