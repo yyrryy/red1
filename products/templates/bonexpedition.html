@@ -161,9 +161,8 @@
         /* Client & Ville Box */
         .client-box {
             border: 0.9mm solid #111111;
-            padding: 3.2mm 4mm;
+            padding: 3px;
             margin-bottom: 3.8mm;
-            min-height: 28mm;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -230,7 +229,6 @@
         }
 
         .table-body-row td {
-            height: 17mm;
             vertical-align: middle;
             text-align: center;
             border-bottom: 0.55mm solid #111111;
@@ -416,7 +414,6 @@
             </section>
 
             <!-- Full Width Divider -->
-            <div class="full-divider"></div>
 
             <!-- Mode Reglement & Nombre Colis Table -->
             <table class="bottom-table">
@@ -442,25 +439,18 @@
                             </div>
                         </td>
                     </tr>
-                    <tr class="table-legs-row">
-                        <td></td>
-                        <td></td>
-                    </tr>
+                    
                 </tbody>
             </table>
-
-            <!-- Footer Location & Phone -->
-            <footer class="footer-section">
-                <div class="footer-divider"></div>
-                <div class="footer-text">AIT MELLOUL - 0662.74.50.30</div>
+            <div class="footer-text">AIT MELLOUL - 0662.74.50.30</div>
                 {% if expedition.bon_no or expedition.date %}
                 <div class="meta-sub-row">
                     <span>{% if expedition.bon_no %}N° {{ expedition.bon_no }}{% endif %}</span>
                     <span>{% if expedition.date %}{{ expedition.date }}{% endif %}</span>
                 </div>
                 {% endif %}
-            </footer>
         </article>
+        
         {% endfor %}
     </main>
 
