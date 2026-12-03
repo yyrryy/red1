@@ -12059,6 +12059,7 @@ def printbonexpedition(request):
             'bonid': bon.id,
             'bon_no': bon.bon_no,
             'transport':bon.modlvrsn,
+            'mode_reglement':bon.paymenttype
         }
         expeditions.append(expedition)
 
