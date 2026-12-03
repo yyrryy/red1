@@ -12058,6 +12058,7 @@ def printbonexpedition(request):
             'nbrcolis': nbrcolis,
             'bonid': bon.id,
             'bon_no': bon.bon_no,
+            'transport':bon.modlvrsn,
         }
         expeditions.append(expedition)
 

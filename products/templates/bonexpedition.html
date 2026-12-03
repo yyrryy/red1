@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bon d'expédition</title>
+    <title>Bon d'expédition - Gzenaya Auto Équipement</title>
     <style id="print-page-size">@page { size: 100mm auto; margin: 0; }</style>
     <style>
         :root {
@@ -12,26 +12,29 @@
 
         * {
             box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
 
         body {
-            margin: 0;
             padding: 16px;
-            color: #111;
+            color: #111111;
             background: #e9edf0;
-            font-family: Arial, Helvetica, sans-serif;
+            font-family: 'Arial Black', Arial, Helvetica, sans-serif;
         }
 
+        /* Print Controls Toolbar */
         .print-controls {
             display: flex;
-            align-items: end;
+            align-items: flex-end;
             gap: 12px;
             max-width: 500px;
             margin: 0 auto 16px;
             padding: 12px;
-            background: #fff;
+            background: #ffffff;
             border: 1px solid #cbd2d8;
             border-radius: 6px;
+            font-family: Arial, Helvetica, sans-serif;
         }
 
         .print-controls label {
@@ -51,7 +54,7 @@
 
         .print-controls button {
             padding: 9px 16px;
-            color: #fff;
+            color: #ffffff;
             background: #17212b;
             border: 0;
             border-radius: 4px;
@@ -60,167 +63,273 @@
             cursor: pointer;
         }
 
+        /* Shipping Label Container (Scales dynamically with --label-width) */
         .shipping-label {
             width: var(--label-width);
-            margin: 0 auto 12px;
-            padding: 3.5mm;
-            background: #fff;
-            border: 2px solid #111;
+            margin: 0 auto 14px;
+            padding: 3.5mm 3.8mm 4mm 3.8mm;
+            background: #ffffff;
+            border: 0.6mm solid #111111;
+            color: #111111;
+            container-type: inline-size;
         }
 
-        .brand-header {
+        /* Top Logo & Company Header Box */
+        .header-box {
+            border: 0.9mm solid #111111;
+            padding: 2.2mm 2.8mm;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 2mm;
-            padding-bottom: 2.5mm;
-            border-bottom: 3px solid #111;
+            justify-content: space-between;
+            gap: 2.5mm;
         }
 
-        .brand-mark {
-            display: grid;
-            flex: 0 0 12mm;
-            width: 12mm;
-            height: 12mm;
-            place-items: center;
-            border: 2px solid #111;
-            font-size: 10pt;
-            font-weight: 900;
-            letter-spacing: -0.08em;
+        .logo-wrapper {
+            width: 21%;
+            flex-shrink: 0;
         }
 
-        .brand-copy {
-            min-width: 0;
-            flex: 1;
-            line-height: 1;
-        }
-
-        .company-name {
-            margin: 0;
-            font-size: 10pt;
-            font-weight: 900;
-            letter-spacing: 0.025em;
-            overflow-wrap: anywhere;
-        }
-
-        .company-subtitle {
+        .logo-wrapper svg {
+            width: 100%;
+            height: auto;
             display: block;
-            margin-top: 1mm;
-            font-size: 6.5pt;
-            font-weight: 700;
-            letter-spacing: 0.14em;
         }
 
-        .document-tag {
-            flex: 0 0 auto;
-            max-width: 20mm;
-            padding: 1.2mm;
-            border: 1px solid #111;
-            font-size: 6.5pt;
-            font-weight: 700;
-            line-height: 1.15;
-            text-align: center;
-            text-transform: uppercase;
+        .brand-text {
+            flex-grow: 1;
+            text-align: left;
         }
 
-        .recipient {
-            padding: 3mm 0 2mm;
-            border-bottom: 1px dashed #111;
-        }
-
-        .section-label {
-            margin: 0 0 1mm;
-            font-size: 6.5pt;
-            font-weight: 800;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-        }
-
-        .recipient-name {
-            margin: 0;
-            font-size: 15pt;
+        .brand-line-1 {
+            font-size: 4.5cqw;
             font-weight: 900;
             line-height: 1.05;
-            overflow-wrap: anywhere;
-        }
-
-        .destination {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 2mm;
-            margin-top: 2mm;
-            padding: 1.5mm 2mm;
-            border: 1.5px solid #111;
-        }
-
-        .destination-label {
-            flex: 0 0 auto;
-            font-size: 6pt;
-            font-weight: 800;
-            letter-spacing: 0.1em;
+            letter-spacing: 0.03em;
             text-transform: uppercase;
         }
 
-        .recipient-city {
-            margin: 0;
-            font-size: 11pt;
+        .brand-line-2 {
+            font-size: 5.5cqw;
             font-weight: 900;
-            text-align: right;
+            line-height: 1.05;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .brand-subtitle {
+            font-size: 2.35cqw;
+            font-weight: 800;
+            margin-top: 0.8mm;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        /* Transport Section */
+        .transport-section {
+            padding: 2.8mm 1.5mm 2mm 1.5mm;
+        }
+
+        .transport-row {
+            display: flex;
+            align-items: baseline;
+            gap: 2mm;
+            font-size: 4.2cqw;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+
+        .transport-label {
+            white-space: nowrap;
+        }
+
+        .transport-value {
+            font-size: 3.9cqw;
+            font-weight: 700;
+            font-family: Arial, Helvetica, sans-serif;
             overflow-wrap: anywhere;
         }
 
-        .parcel-panel {
+        .short-divider {
+            width: 20%;
+            height: 0.65mm;
+            background-color: #111111;
+            border-radius: 1mm;
+            margin: 2.4mm auto 0.5mm auto;
+        }
+
+        /* Client & Ville Box */
+        .client-box {
+            border: 0.9mm solid #111111;
+            padding: 3.2mm 4mm;
+            margin-bottom: 3.8mm;
+            min-height: 28mm;
             display: flex;
+            flex-direction: column;
             justify-content: space-between;
-            align-items: center;
-            gap: 2mm;
-            padding: 2.5mm 0;
-            border-bottom: 2px solid #111;
+            gap: 3.5mm;
         }
 
-        .parcel-caption {
-            font-size: 8pt;
+        .field-row {
+            display: flex;
+            align-items: baseline;
+            gap: 2.2mm;
+            font-size: 4.4cqw;
             font-weight: 900;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.04em;
         }
 
-        .parcel-number {
-            font-size: 17pt;
+        .field-label {
+            white-space: nowrap;
+        }
+
+        .field-value {
+            font-size: 4.3cqw;
+            font-weight: 800;
+            font-family: Arial, Helvetica, sans-serif;
+            overflow-wrap: anywhere;
+            line-height: 1.15;
+        }
+
+        /* Full Width Divider */
+        .full-divider {
+            width: 100%;
+            height: 0.9mm;
+            background-color: #111111;
+            margin-bottom: 2.6mm;
+        }
+
+        /* Payment & Packages Table */
+        .bottom-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-header-row {
+            background-color: #111111;
+            color: #ffffff;
+        }
+
+        .table-header-row th {
+            width: 50%;
+            padding: 1.8mm 1.2mm;
+            font-size: 3.3cqw;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .table-header-row th:first-child {
+            border-right: 0.7mm solid #ffffff;
+        }
+
+        .table-spacer-row td {
+            height: 0.8mm;
+            border-bottom: 0.55mm solid #111111;
+        }
+
+        .table-body-row td {
+            height: 17mm;
+            vertical-align: middle;
+            text-align: center;
+            border-bottom: 0.55mm solid #111111;
+            padding: 1.5mm;
+        }
+
+        .table-body-row td:first-child {
+            border-left: 0.55mm solid #111111;
+            border-right: 0.55mm solid #111111;
+        }
+
+        .table-body-row td:last-child {
+            border-right: 0.55mm solid #111111;
+        }
+
+        /* Extended side legs below table */
+        .table-legs-row td {
+            height: 5.5mm;
+        }
+
+        .table-legs-row td:first-child {
+            border-left: 0.55mm solid #111111;
+        }
+
+        .table-legs-row td:last-child {
+            border-right: 0.55mm solid #111111;
+        }
+
+        .mode-value {
+            font-size: 3.8cqw;
+            font-weight: 800;
+            font-family: Arial, Helvetica, sans-serif;
+            overflow-wrap: anywhere;
+        }
+
+        /* Colis Slash Format */
+        .colis-wrapper {
+            display: inline-flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 1.5mm;
+            margin-top: 2mm;
+        }
+
+        .colis-slot {
+            display: inline-block;
+            min-width: 9mm;
+            border-bottom: 0.65mm solid #111111;
+            text-align: center;
+            font-size: 4.3cqw;
+            font-weight: 900;
+            line-height: 1.1;
+            padding-bottom: 0.4mm;
+        }
+
+        .colis-slash {
+            font-size: 5.2cqw;
             font-weight: 900;
             line-height: 1;
+            margin-bottom: -0.3mm;
         }
 
-        .shipment-meta {
+        /* Optional Meta Row (Bon N° & Date) */
+        .meta-sub-row {
             display: flex;
             justify-content: space-between;
-            gap: 2mm;
-            padding-top: 2mm;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 2.3cqw;
+            font-weight: 700;
+            color: #333333;
+            margin-top: 1mm;
+            padding: 0 1mm;
         }
 
-        .meta-item {
-            min-width: 0;
-            font-size: 7pt;
-            overflow-wrap: anywhere;
+        /* Footer */
+        .footer-section {
+            text-align: center;
+            margin-top: -3mm;
         }
 
-        .meta-item:last-child {
-            text-align: right;
+        .footer-divider {
+            width: 20%;
+            height: 0.65mm;
+            background-color: #111111;
+            border-radius: 1mm;
+            margin: 0 auto 3.5mm auto;
         }
 
-        .meta-label {
-            display: block;
-            margin-bottom: 0.5mm;
-            font-size: 5.5pt;
-            font-weight: 800;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
+        .footer-text {
+            font-size: 3.9cqw;
+            font-weight: 900;
+            letter-spacing: 0.04em;
         }
 
+        /* Thermal & Standard Print Rules */
         @media print {
             body {
                 padding: 0;
-                background: #fff;
+                background: #ffffff;
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
@@ -231,7 +340,6 @@
 
             .shipping-label {
                 margin: 0;
-                border: 0;
                 break-after: page;
                 page-break-after: always;
             }
@@ -254,35 +362,103 @@
     <main>
         {% for expedition in expeditions %}
         <article class="shipping-label">
-            <header class="brand-header">
-                <div class="brand-mark" aria-hidden="true">GAE</div>
-                <div class="brand-copy">
-                    <p class="company-name">GZENAYA</p>
-                    <span class="company-subtitle">AUTO EQUIPMENT</span>
+            <!-- Top Logo & Company Header -->
+            <header class="header-box">
+                <div class="logo-wrapper">
+                    <svg viewBox="0 0 140 105" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- Gear (left) -->
+                        <path d="M35 62C25.6 62 18 54.4 18 45C18 35.6 25.6 28 35 28C41.2 28 46.6 31.3 49.6 36.2L59.5 30.2C58.2 27.6 56.5 25.2 54.5 23.2L58.8 17.5L49.5 10.5L45.2 16.2C42.5 14.9 39.5 14 36.4 13.7V6.5H24.6V13.7C21.5 14.4 18.6 15.6 16 17.3L10.8 12.2L2.6 20.4L7.7 25.6C6.1 28.2 4.9 31.1 4.2 34.2H-3V46H4.2C4.7 49.1 5.8 52 7.3 54.6L2.1 59.8L10.3 68L15.5 62.8C17.8 64.3 20.3 65.5 23 66.2" 
+                              transform="translate(8, 2)" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+                        <circle cx="43" cy="47" r="10" stroke="#111111" stroke-width="3.5"/>
+
+                        <!-- Car Front Outline (bottom right) -->
+                        <path d="M56 76L63 59C65 55 69 53 74 53H108C113 53 117 55 119 59L126 76" 
+                              stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M51 76H131C133.5 76 135 78 135 80.5V91C135 93.5 133.5 95 131 95H122C120 95 119 94 118.5 92.5L117.5 90H64.5L63.5 92.5C63 94 62 95 60 95H51C48.5 95 47 93.5 47 91V80.5C47 78 48.5 76 51 76Z" 
+                              fill="#ffffff" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+                        <!-- Headlights & Grille -->
+                        <rect x="54" y="81" width="14" height="5" rx="2" stroke="#111111" stroke-width="2.5"/>
+                        <rect x="114" y="81" width="14" height="5" rx="2" stroke="#111111" stroke-width="2.5"/>
+                        <line x1="75" y1="83.5" x2="107" y2="83.5" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+
+                        <!-- Diagonal Wrench Overlay -->
+                        <path d="M36 74L84 26C82 19 85 11 92 8C97 6 102 6.5 106 9L97 18L101 24L107 28L116 19C118.5 23 119 28 117 33C114 40 106 43 99 41L51 89C46 94 38 94 33 89C28 84 28 76 33 71L36 74Z" 
+                              fill="#ffffff" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+                        <circle cx="41.5" cy="81.5" r="4.5" stroke="#111111" stroke-width="3"/>
+                    </svg>
                 </div>
-                <div class="document-tag">Bon<br>d'expédition</div>
+
+                <div class="brand-text">
+                    <div class="brand-line-1">GZENAYA AUTO</div>
+                    <div class="brand-line-2">ÉQUIPEMENT</div>
+                    <div class="brand-subtitle">PIÈCES &amp; ÉQUIPEMENTS AUTOMOBILE</div>
+                </div>
             </header>
-            <section class="recipient">
-                <p class="section-label">Destinataire</p>
-                <p class="recipient-name">{{ expedition.clientname }}</p>
-                <div class="destination">
-                    <span class="destination-label">Destination</span>
-                    <p class="recipient-city">{{ expedition.city }}</p>
+
+            <!-- Transport Section -->
+            <section class="transport-section">
+                <div class="transport-row">
+                    <span class="transport-label">TRANSPORT :</span>
+                    <span class="transport-value">{{ expedition.transport|default:"" }}</span>
                 </div>
             </section>
-            <section class="parcel-panel">
-                <span class="parcel-caption">COLIS</span>
-                <strong class="parcel-number">{{ forloop.counter }} / {{ expedition.nbrcolis }}</strong>
+
+            <!-- Client & Ville Box -->
+            <section class="client-box">
+                <div class="field-row">
+                    <span class="field-label">CLIENT :</span>
+                    <span class="field-value">{{ expedition.clientname }}</span>
+                </div>
+                <div class="field-row">
+                    <span class="field-label">VILLE :</span>
+                    <span class="field-value">{{ expedition.city }}</span>
+                </div>
             </section>
-            <footer class="shipment-meta">
-                <div class="meta-item">
-                    <span class="meta-label">N° de bon</span>
-                    {{ expedition.bon_no }}
+
+            <!-- Full Width Divider -->
+            <div class="full-divider"></div>
+
+            <!-- Mode Reglement & Nombre Colis Table -->
+            <table class="bottom-table">
+                <thead>
+                    <tr class="table-header-row">
+                        <th>MODE REGLEMENT</th>
+                        <th>NOMBRE COLIS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="table-spacer-row">
+                        <td colspan="2"></td>
+                    </tr>
+                    <tr class="table-body-row">
+                        <td>
+                            <span class="mode-value">{{ expedition.mode_reglement|default:"" }}</span>
+                        </td>
+                        <td>
+                            <div class="colis-wrapper">
+                                <span class="colis-slot">{{ forloop.counter }}</span>
+                                <span class="colis-slash">/</span>
+                                <span class="colis-slot">{{ expedition.nbrcolis }}</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="table-legs-row">
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Footer Location & Phone -->
+            <footer class="footer-section">
+                <div class="footer-divider"></div>
+                <div class="footer-text">AIT MELLOUL - 0662.74.50.30</div>
+                {% if expedition.bon_no or expedition.date %}
+                <div class="meta-sub-row">
+                    <span>{% if expedition.bon_no %}N° {{ expedition.bon_no }}{% endif %}</span>
+                    <span>{% if expedition.date %}{{ expedition.date }}{% endif %}</span>
                 </div>
-                <div class="meta-item">
-                    <span class="meta-label">Date d'expédition</span>
-                    <time>{{ expedition.date }}</time>
-                </div>
+                {% endif %}
             </footer>
         </article>
         {% endfor %}
