@@ -8,6 +8,7 @@
 		Du <input type="date" class="monthtostart" style="border-radius:5px; border:1px solid; width: 165px" value="{{monthtostart}}">
 		Du <input type="date" class="monthtoend" style="border-radius:5px; border:1px solid; width: 165px" value="{{monthtoend}}">
 		<select class="rep" name="">
+			<option value="">Global</option>
 			{% for i in reps %}
 			<option value="{{i.id}}">{{i.name}}</option>
 			{% endfor %}
@@ -44,15 +45,7 @@
 
 		</tbody>
 	</table>
-	<table class="table table-bordered">
-		<tr>
-			<td>Total BL</td>
-			<td class="totalsoldbl">0.00</td>
-			<td>Total FC</td>
-			<td class="totalsoldfc">0.00</td>
-		</tr>
-
-	</table>
+	
 </div>
 <script>
 	function hidezero(){

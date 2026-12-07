@@ -1607,16 +1607,16 @@ def exportbl(request):
     print('>>>>>>', rep, datefrom, dateto)
     if rep and region:
         print('rep and region')
-        bons=Bonlivraison.objects.filter(salseman_id=rep,client__region=region, date__range=[datefrom, dateto])
+        bons=Bonlivraison.objects.filter(salseman_id=rep,client__region=region, date__range=[datefrom, dateto]).order_by('-date')
     if rep and not region:
         print('rep and not region')
-        bons=bons=Bonlivraison.objects.filter(salseman_id=rep, date__range=[datefrom, dateto])
+        bons=Bonlivraison.objects.filter(salseman_id=rep, date__range=[datefrom, dateto]).order_by('-date')
     if not rep and region:
         print('not rep and region')
-        bons=bons=Bonlivraison.objects.filter(client__region=region, date__range=[datefrom, dateto])
+        bons=Bonlivraison.objects.filter(client__region=region, date__range=[datefrom, dateto]).order_by('-date')
     if not region and not rep:
         print('nothing')
-        bons=bons=Bonlivraison.objects.filter(date__range=[datefrom, dateto])
+        bons=Bonlivraison.objects.filter(date__range=[datefrom, dateto]).order_by('-date')
 
     # if rep and datefrom and dateto:
     #     print('date and rep')
@@ -11330,231 +11330,19 @@ def getetatblfc(request):
         return JsonResponse({'error': 'Invalid date format. Use YYYY-MM-DD.'}, status=400)
 
     # Generate list of months between start_date and end_date
-    months = []
-    current = start_date
-    while current <= end_date:
-        months.append(current.strftime('%m/%y'))  # e.g., "January 2024"
-        if current.month == 12:
-            current = datetime(current.year + 1, 1, 1)
-        else:
-            current = datetime(current.year, current.month + 1, 1)
-    print('>> region: ', region, months)
-    if region == '':
-        clients = Client.objects.filter(represent_id=rep).order_by('code').exclude(diver=True).exclude(name__istartswith='.').exclude(name__istartswith='test')
+    
+    
+    if rep == '':
+        clients = Client.objects.order_by('name').exclude(diver=True)
     else:
-        clients = Client.objects.filter(represent_id=rep, region=region).order_by('code').exclude(diver=True).exclude(name__istartswith='.').exclude(name__istartswith='test')
-    print('>> clients', clients)
-    serialized_data = []
-    #client=Client.objects.get(pk=3758)
-    totalsoldbl=0
-    totalsoldfc=0
-    for clientindex, client in enumerate(clients):
-        sitdata=0
-        client_data = {'client_name': client.name, 'client_id': client.id, 'client_code': client.code, 'client_city': client.city, 'client_region': client.region, 'client_moderegl': client.moderegl, 'client_represent': client.represent.name, 'monthly_data': [], 'totalsituation': 0, 'soldfc':client.soldfacture, 'soldbl':client.soldbl}
-
-        monthly_data = {month: {'bons': 0, 'avoirs': 0, 'regls': 0, 'situation':0, 'factures':0, 'avoirfc':0, 'reglfc':0, 'situationfc':0} for month in months}
-        # Filter data for the specified date range
-        bons = Bonlivraison.objects.filter(
-            client=client,
-            date__range=[start_date, end_date],
-            total__gt=0
-        )
-        avoirs = Avoirclient.objects.exclude(avoirfacture=True).filter(
-            client=client,
-            date__range=[start_date, end_date]
-        )
-        regls = PaymentClientbl.objects.filter(
-            client=client,
-            date__range=[start_date, end_date]
-        )
-
-        factures = Facture.objects.filter(
-            client=client,
-            date__range=[start_date, end_date],
-            total__gt=0
-        )
-        avoirfc = Avoirclient.objects.filter(
-            client=client,
-            avoirfacture=True,
-            date__range=[start_date, end_date]
-        )
-        reglfc = PaymentClientfc.objects.filter(
-            client=client,
-            date__range=[start_date, end_date]
-        )
-
-        # Initialize monthly data
-
-        # Populate monthly data with factures, avoirs, and regls
-        for bon in factures:
-            month = bon.date.strftime('%m/%y')
-            monthly_data[month]['factures'] += bon.total
-            sitdata+=bon.total
-
-        for avoir in avoirfc:
-            month = avoir.date.strftime('%m/%y')
-            monthly_data[month]['avoirfc'] += avoir.total
-            sitdata-=bon.total
-
-        for regl in reglfc:
-            month = regl.date.strftime('%m/%y')
-            monthly_data[month]['reglfc'] += regl.amount
-            sitdata-=bon.total
-        # Initialize monthly data
-
-        # Populate monthly data with bons, avoirs, and regls
-        for bon in bons:
-            month = bon.date.strftime('%m/%y')
-            monthly_data[month]['bons'] += bon.total
-            # don't round the total, because if it's rounded the situations will be different in sit.CL
-        for avoir in avoirs:
-            month = avoir.date.strftime('%m/%y')
-            monthly_data[month]['avoirs'] += avoir.total
-
-        for regl in regls:
-            month = regl.date.strftime('%m/%y')
-            monthly_data[month]['regls'] += regl.amount
-
-        # Calculate the client situation for each month and aggregate totals
-        total_bons = total_avoirs = total_regls = 0
-        total_factures = total_avoirfc = total_reglfc = 0
-        # this for testing specific clients
-        # if client.id==3785:
-        #     print('>>>>>>>>> bons', bons, 'avoirs', avoirs, 'regls', regls, )
-        for monthindex, month in enumerate(months):
-            # BL
-            total_bons += monthly_data[month]['bons']
-            total_avoirs += monthly_data[month]['avoirs']
-            total_regls += monthly_data[month]['regls']
-            #monthly_data[month]['situation'] = round(monthly_data[month]['bons'] - monthly_data[month]['avoirs'] - monthly_data[month]['regls'], 2)
-            thismonthsit=round(monthly_data[month]['bons'] - monthly_data[month]['avoirs'] - monthly_data[month]['regls'], 2)
-            thisreg=monthly_data[month]['regls']
-            if thisreg:
-                for b in range(monthindex):
-                    thisreg-=client_data['monthly_data'][b]['situation']
-                    client_data['monthly_data'][b]['situation']=0
-            thismonthsit=round(monthly_data[month]['bons'] - monthly_data[month]['avoirs'] - thisreg, 2)
-
-
-            # client_data['monthly_data'].append({
-            #     'month': month,
-            #     'bons': monthly_data[month]['bons'],
-            #     'avoirs': monthly_data[month]['avoirs'],
-            #     'regls': monthly_data[month]['regls'],
-            #     'situation': thismonthsit
-            # })
-            # end bl
-            total_factures += monthly_data[month]['factures']
-            total_avoirfc += monthly_data[month]['avoirfc']
-            total_reglfc += monthly_data[month]['reglfc']
-            #monthly_data[month]['situation'] = round(monthly_data[month]['factures'] - monthly_data[month]['avoirs'] - monthly_data[month]['regls'], 2)
-            thismonthsitfc=round(monthly_data[month]['factures'] - monthly_data[month]['avoirfc'] - monthly_data[month]['reglfc'], 2)
-            thisregfc=monthly_data[month]['reglfc']
-            if thisregfc:
-                for b in range(monthindex):
-                    thisregfc-=client_data['monthly_data'][b]['situationfc']
-                    client_data['monthly_data'][b]['situationfc']=0
-            thismonthsitfc=round(monthly_data[month]['factures'] - monthly_data[month]['avoirfc'] - thisregfc, 2)
-
-
-
-            client_data['monthly_data'].append({
-                'month': month,
-                'factures': monthly_data[month]['factures'],
-                'avoirfc': monthly_data[month]['avoirfc'],
-                'reglfc': monthly_data[month]['reglfc'],
-                'situationfc': thismonthsitfc,
-                'bons': monthly_data[month]['bons'],
-                'avoirs': monthly_data[month]['avoirs'],
-                'regls': monthly_data[month]['regls'],
-                'situation': thismonthsit
-            })
-
-            # Calculate total situation for the client
-        client_data['totalsituationfc'] = round(total_factures - total_avoirfc - total_reglfc, 2)
-        totalsoldfc+=round(total_factures - total_avoirfc - total_reglfc, 2)
-        # Calculate total situation for the client
-        client_data['totalsituation'] = round(total_bons - total_avoirs - total_regls, 2)
-        serialized_data.append(client_data)
-        totalsoldbl+=round(total_bons - total_avoirs - total_regls, 2)
-
-        # Define start and end months for the date range
-        # sitdata=0
-        # client_data = {'client_name': client.name, 'client_code': client.code, 'client_city': client.city, 'client_region': client.region, 'client_represent': client.represent, 'monthly_data': [], 'totalsituation': 0}
-        #
-        # # Filter data for the specified date range
-        # factures = Facture.objects.filter(
-        #     client=client,
-        #     date__range=[start_date, end_date],
-        #     total__gt=0
-        # )
-        #
-        # avoirs = Avoirclient.objects.filter(
-        #     client=client,
-        #     avoirfacture=True,
-        #     date__range=[start_date, end_date]
-        # )
-        #
-        # regls = PaymentClientfc.objects.filter(
-        #     client=client,
-        #     date__range=[start_date, end_date]
-        # )
-        #
-        # # Initialize monthly data
-        # monthly_data = {month: {'factures': 0, 'avoirs': 0, 'regls': 0, 'situation':0} for month in months}
-        #
-        # # Populate monthly data with factures, avoirs, and regls
-        # for bon in factures:
-        #     month = bon.date.strftime('%m/%y')
-        #     monthly_data[month]['factures'] += bon.total
-        #     sitdata+=bon.total
-        #
-        # for avoir in avoirs:
-        #     month = avoir.date.strftime('%m/%y')
-        #     monthly_data[month]['avoirs'] += avoir.total
-        #     sitdata-=bon.total
-        #
-        # for regl in regls:
-        #     month = regl.date.strftime('%m/%y')
-        #     monthly_data[month]['regls'] += regl.amount
-        #     sitdata-=bon.total
-        # # Calculate the client situation for each month and aggregate totals
-        # total_factures = total_avoirs = total_regls = 0
-        #
-        # for monthindex, month in enumerate(months):
-        #     total_factures += monthly_data[month]['factures']
-        #     total_avoirs += monthly_data[month]['avoirs']
-        #     total_regls += monthly_data[month]['regls']
-        #     #monthly_data[month]['situation'] = round(monthly_data[month]['factures'] - monthly_data[month]['avoirs'] - monthly_data[month]['regls'], 2)
-        #     thismonthsit=round(monthly_data[month]['factures'] - monthly_data[month]['avoirs'] - monthly_data[month]['regls'], 2)
-        #     thisreg=monthly_data[month]['regls']
-        #     if thisreg:
-        #         for b in range(monthindex):
-        #             thisreg-=client_data['monthly_data'][b]['situation']
-        #             client_data['monthly_data'][b]['situation']=0
-        #     thismonthsit=round(monthly_data[month]['factures'] - monthly_data[month]['avoirs'] - thisreg, 2)
-        #
-        #
-        #
-        #     client_data['monthly_data'].append({
-        #         'month': month,
-        #         'factures': monthly_data[month]['factures'],
-        #         'avoirs': monthly_data[month]['avoirs'],
-        #         'regls': monthly_data[month]['regls'],
-        #         'situation': thismonthsit
-        #     })
-        #
-        # # Calculate total situation for the client
-        # client_data['totalsituation'] = round(total_factures - total_avoirs - total_regls, 2)
-        # serialized_data.append(client_data)
-
-
-    print('>>> soldbl', totalsoldbl)
-    print('>>> soldfc', totalsoldfc)
+        clients = Client.objects.filter(represent_id=rep).order_by('code').exclude(diver=True).exclude(name__istartswith='.').exclude(name__istartswith='test')
+    print('>>>>>>>>>>>>>>>>>>>>>>>> clients, rep:', clients, rep=="", region)
+    totaldebit = round(sum([client.totaldebit() for client in clients]), 2)
+    totalcredit = round(sum([client.totalcredit() for client in clients]), 2)
+    totalsold = round(totaldebit - totalcredit, 2)
     return JsonResponse({
-        'trs':render(request, 'etatblfctrs.html', {'data': serialized_data, 'months': months, 'monthtostart': start_date_str, 'monthtoend': end_date_str, 'totalsoldbl':totalsoldbl, 'totalsoldfc':totalsoldfc}).content.decode('utf-8'),
-        'totalsoldbl':totalsoldbl,
-        'totalsoldfc':totalsoldfc,
+        'trs':render(request, 'etatblfctrs.html', {'clients': clients,'totaldebit':totaldebit,
+        'totalcredit':totalcredit, 'totalsold':totalsold}).content.decode('utf-8'),
     })
 
 

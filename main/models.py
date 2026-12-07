@@ -269,11 +269,15 @@ class Client(models.Model):
     phone2=models.CharField(max_length=200, default=None, null=True)
     diver=models.BooleanField(default=False)
     accesscatalog=models.BooleanField(default=False)
+    def totaldebit(self):
+        return round(Bonlivraison.objects.filter(client=self).aggregate(Sum('total'))['total__sum'] or 0, 2)
+    def totalcredit(self):
+        return round(Avoirclient.objects.filter(client=self, avoirfacture=False).aggregate(Sum('total'))['total__sum'] or 0, 2)+round(PaymentClientbl.objects.filter(client=self).aggregate(Sum('amount'))['amount__sum'] or 0, 2)
     @property
     def mehtodsoldbl(self):
         norangeavoirsbl=round(Avoirclient.objects.filter(client=self, avoirfacture=False).aggregate(Sum('total'))['total__sum'] or 0, 2)
         norangereglementsbl=round(PaymentClientbl.objects.filter(client=self).aggregate(Sum('amount'))['amount__sum'] or 0, 2)
-        norangebons=round(Bonlivraison.objects.filter(client=self, total__gt=0).aggregate(Sum('total'))['total__sum'] or 0, 2)
+        norangebons=round(Bonlivraison.objects.filter(client=self).aggregate(Sum('total'))['total__sum'] or 0, 2)
         soldbbb=round(norangebons-norangereglementsbl-norangeavoirsbl, 2)
         # self.doldbl=soldbbb
         # self.save()
