@@ -235,17 +235,24 @@ def createmarque(request):
     reps=Represent.objects.filter(pk__in=commercialexcluded)
     serverip = Setting.objects.only('serverip').first()
     serverip = serverip.serverip if serverip else None
-    mrq=Mark.objects.create(name=name, image=image, masqueclients=hideclient)
     files = {}
     if image:
         files['image'] = image  
     if serverip:
-        req.post(f'http://{serverip}/products/createmarque', {
-            'name':name,
-            'hideclient':hideclient,
-            'commercialexcluded':commercialexcluded,
-            # get image file
-        }, files=files)
+        try:
+            res=req.post(f'http://{serverip}/products/createmarque', {
+                'name':name,
+                'hideclient':hideclient,
+                'commercialexcluded':commercialexcluded,
+                # get image file
+            }, files=files)
+            res.raise_for_status()
+        except req.exceptions.RequestException as e:
+            return JsonResponse({
+                'success':False,
+                'error':'Error in request to the server'
+            })  
+    mrq=Mark.objects.create(name=name, image=image, masqueclients=hideclient)
     if len(commercialexcluded) > 0:
         mrq.excludedrep.set(reps)
     return JsonResponse({
