@@ -4,8 +4,8 @@ from . import views
 urlpatterns = [
     # login to admin path
     # path('brahim', views.brahim, name='brahim'),
-    # path('brahim', views.brahim, name='brahim'),
-    # path('brahim', views.brahim, name='brahim'),
+    path('initpage', views.initpage, name='initpage'),
+    path('saveconfiguration', views.saveconfiguration, name='saveconfiguration'),
     path('printbonexpedition', views.printbonexpedition, name='printbonexpedition'),
     path('configuration', views.configuration, name='configuration'),
     path('system', views.system, name='system'),
@@ -363,7 +363,6 @@ urlpatterns = [
     path('getconnected', checkviews.getconnected, name='getconnected'),
     path('getusercart', checkviews.getusercart, name='getusercart'),
     path('getitemsinWishlist', checkviews.getitemsinWishlist, name='getitemsinWishlist'),
-    path('initpage', checkviews.initpage, name='initpage'),
     path('getetudesofyear', checkviews.getetudesofyear, name='getetudesofyear'),
     path('deletebonachatmanual', checkviews.deletebonachatmanual, name='deletebonachatmanual'),
     path('cleararrivage', checkviews.cleararrivage, name='cleararrivage'),

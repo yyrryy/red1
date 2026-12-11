@@ -10666,16 +10666,16 @@ def relevblprint(request):
 
     # Sort the items by date
     sorted_releve = sorted(releve, key=lambda item: item[0].date)
-
-
-    return render(request, 'releveclprint.html', {
-            'releve':[sorted_releve[i:i+36] for i in range(0, len(sorted_releve), 36)],
-            'client':client,
-
-            'startdate':startdate,
-            'enddate':enddate,
-
-        })
+    settings=Setting.objects.first()
+    ctx={
+        'releve':[sorted_releve[i:i+36] for i in range(0, len(sorted_releve), 36)],
+        'client':client,
+        'startdate':startdate,
+        'enddate':enddate,
+    }
+    if settings:
+        ctx['settings']=settings
+    return render(request, 'releveclprint.html', ctx)
 
 def relevsuppprint(request):
     supplierid=request.GET.get('supplierid')
@@ -11791,6 +11791,7 @@ def initpage(request):
     }
     if setting:
         ctx['setting']=setting
+    print('>> setting', setting, ctx)
     return render(request, 'initpage.html', ctx)
 
 
@@ -11803,7 +11804,6 @@ def saveconfiguration(request):
     cnss=request.POST.get('cnss')
     ice=request.POST.get('ice')
     idfiscal=request.POST.get('id_fiscal')
-    print("eee", idfiscal)
     pt=request.POST.get('pt')
     rc=request.POST.get('rc')
     #logo zill be logoheadfacture
@@ -11862,3 +11862,11 @@ def printbonexpedition(request):
         'expeditions': expeditions,
     })
 
+def initpage(request):
+    setting=Setting.objects.first()
+    ctx={
+        'title':'Configuration'
+    }
+    if setting:
+        ctx['setting']=setting
+    return render(request, 'initpage.html', ctx)

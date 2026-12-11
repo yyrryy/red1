@@ -901,8 +901,6 @@ def getitemsinWishlist(request):
         res=req.get(f'http://{serverip}/getitemsinWishlist?userid='+userid)
         return JsonResponse(json.loads(res.text))
     return JsonResponse([], safe=False)
-def initpage(request):
-    return render(request, 'initpage.html')
 
 def getetudesofyear(request):
     year=request.GET.get('year')
