@@ -1860,24 +1860,35 @@ def activerproduct(request):
     serverip= Setting.objects.only('serverip').first()
     serverip=serverip.serverip if serverip else None
     if serverip:
-        res=req.get(f'http://{serverip}/products/activerproduct', {
-            'uniqcode':uniqcode
-        })
-        if json.loads(res.text)['success']:
+        try:
+            res=req.get(f'http://{serverip}/products/activerproduct', {
+                'uniqcode':uniqcode
+            })
+            res.raise_for_status()
+            if json.loads(res.text)['success']:
+                product.isactive=True
+                product.save()
+                return JsonResponse({
+                    'success':True
+                })
+            else:
+                return JsonResponse({
+                    'success':False,
+                    'error':f"{json.loads(res.text)['error']}"
+                })
+            # user=User.objects.filter(username=username).first()
+            # if user:
             product.isactive=True
             product.save()
             return JsonResponse({
                 'success':True
             })
-        else:
+        except req.exceptions.RequestException as e:
+            print('>>> ', e)
             return JsonResponse({
                 'success':False,
-                'error':f"{json.loads(res.text)['error']}"
+                'error':f'Error connexion au serveur distant: {e}'
             })
-    # user=User.objects.filter(username=username).first()
-    # if user:
-    product.isactive=True
-    product.save()
     return JsonResponse({
         'success':False,
         'error':'No server'
