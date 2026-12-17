@@ -4189,7 +4189,7 @@ def filterbldate(request):
           </tr>
         '''
     ctx={
-        'trs':trs
+        'trs':render(request, 'bllist.html', {'bons':bons}).content.decode('utf-8'),
     }
     if bons:
         ctx['total']=round(Bonlivraison.objects.filter(date__range=[startdate, enddate]).aggregate(Sum('total')).get('total__sum'), 2)
