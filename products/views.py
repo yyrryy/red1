@@ -519,7 +519,8 @@ def viewoneproduct(request, id):
 
 
     # Sort the items by date
-    outs = sorted(releve, key=lambda item: item[0].date, reverse=True)
+    if releve:
+        outs = sorted(releve, key=lambda item: item[0].date, reverse=True)
     ctx={
         'stockininventaire':stockininventaire,
         'thisproductreliquat':thisproductreliquat,
@@ -9713,7 +9714,7 @@ def getitemsforlistbl(request):
     <td style="color:blue;font-weight: bold;">{i.sellprice}</td>
     <td>{i.remise}</td>
     <td>{i.prixnet}</td>
-    <td>{i.diametre}</td>
+    <td>{i.mark}</td>
     </tr>
     ''' for i in products]
     return JsonResponse({

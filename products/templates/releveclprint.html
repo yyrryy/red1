@@ -112,7 +112,7 @@
                           {% if v.0.mode == espece %}
                           Espece{% if not forloop.counter == i|length %}<br>{% endif %}
                           {% else %}
-                          {{v.0.mode}} {{v.0.npiece}}{% if not forloop.counter == i|length %}<br>{% endif %}
+                          {{v.0.mode}} {{v.0.npiece}} {% if v.0.echance%}Ech: {{v.0.echance|date:'d/m/Y'}} {%endif%} {% if not forloop.counter == i|length %}<br>{% endif %}
                           {% endif %}
 
                       {% elif v.1 == 'Avoirclient' %}
@@ -276,7 +276,7 @@
                           {% if v.0.mode == espece %}
                           Espece{% if not forloop.counter == i|length %}<br>{% endif %}
                           {% else %}
-                          {{v.0.mode}} {{v.0.npiece}}{% if not forloop.counter == i|length %}<br>{% endif %}
+                          {{v.0.mode}} {{v.0.npiece}} {% if v.0.echance%}Ech: {{v.0.echance|date:'d/m/Y'}} {%endif%} {% if not forloop.counter == i|length %}<br>{% endif %} {% endif %}
                           {% endif %}
 
                       {% elif v.1 == 'Avoirclient' %}
